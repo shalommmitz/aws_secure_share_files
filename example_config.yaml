@@ -1,0 +1,11 @@
+# Copy this file to config.yaml and edit the values before deploying.
+# S3 bucket names are globally unique; change this if the example name is taken.
+bucket_name: my-files-oldpc
+
+# Shared HTTP Basic Auth credentials for all users.
+username: demo_user
+password: change_me_now
+
+# AWS region for the CDK stack and the index generator script.
+region: us-east-1
+
