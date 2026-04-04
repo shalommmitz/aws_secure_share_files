@@ -123,10 +123,32 @@ def _build_basic_auth_function_code(username: str, password: str) -> str:
 def _write_generate_index_script(*, stack_name: str, region: str) -> None:
     domain_query = "Stacks[0].Outputs[?OutputKey=='DistributionDomainName'].OutputValue | [0]"
     distribution_id_query = "Stacks[0].Outputs[?OutputKey=='DistributionId'].OutputValue | [0]"
+    domain_command = _build_stack_output_command(stack_name, region, domain_query)
+    distribution_id_command = _build_stack_output_command(
+        stack_name,
+        region,
+        distribution_id_query,
+    )
 
-    script_body = f"""python3 generate_index.py \\
-  --cloudfront-domain "$({_build_stack_output_command(stack_name, region, domain_query)})" \\
-  --distribution-id "$({_build_stack_output_command(stack_name, region, distribution_id_query)})" \\
+    script_body = f"""#!/usr/bin/env bash
+set -euo pipefail
+
+cloudfront_domain="$({domain_command})"
+distribution_id="$({distribution_id_command})"
+
+if [[ -z "${{cloudfront_domain}}" || "${{cloudfront_domain}}" == "None" ]]; then
+  echo "Could not resolve DistributionDomainName from stack outputs for {stack_name} in {region}." >&2
+  exit 1
+fi
+
+if [[ -z "${{distribution_id}}" || "${{distribution_id}}" == "None" ]]; then
+  echo "Could not resolve DistributionId from stack outputs for {stack_name} in {region}." >&2
+  exit 1
+fi
+
+python3 generate_index.py \\
+  --cloudfront-domain "${{cloudfront_domain}}" \\
+  --distribution-id "${{distribution_id}}" \\
   --invalidate
 """
 
