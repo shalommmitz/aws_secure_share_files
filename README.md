@@ -86,6 +86,16 @@ bash generate_index.sh
 
 `generate_index.py` lists S3 objects with pagination, skips generated site files such as `index.html`, builds a folder tree from key prefixes, uploads a self-contained `index.html` with inline CSS/JS, and prints a summary.
 
+## Compare Local Files To S3
+
+`compare_local_s3.py` compares the hard-coded local folder `docs/` to the hard-coded S3 prefix `docs/` in the bucket from `config.yaml`:
+
+```bash
+python3 compare_local_s3.py
+```
+
+It prints `LOCAL_ONLY`, `S3_ONLY`, and `SIZE_MISMATCH` lines for files that differ by presence or size. Edit `LOCAL_FOLDER` and `S3_PREFIX` at the top of [compare_local_s3.py](/workspace/code/compare_local_s3.py) if your folder layout is different.
+
 ## Browse
 
 Open the CloudFront domain from the stack output. The browser should prompt for the shared username/password, then show the generated folder tree. Re-run `bash generate_index.sh` after each file upload batch.
