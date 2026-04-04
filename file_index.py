@@ -8,6 +8,7 @@ from typing import Any, Iterable
 from urllib.parse import quote
 
 
+LEGACY_GENERATED_ARCHIVE_PREFIX = ".generated-folder-downloads/"
 GENERATED_SITE_KEYS = frozenset({"index.html"})
 
 
@@ -26,6 +27,10 @@ class DirectoryNode:
     files: list[FileNode] = field(default_factory=list)
 
 
+def is_generated_site_key(key: str) -> bool:
+    return key in GENERATED_SITE_KEYS or key.startswith(LEGACY_GENERATED_ARCHIVE_PREFIX)
+
+
 def _format_last_modified(value: Any) -> str:
     if isinstance(value, datetime):
         if value.tzinfo is None:
@@ -40,7 +45,7 @@ def build_tree(objects: Iterable[dict[str, Any]]) -> tuple[DirectoryNode, int]:
 
     for obj in objects:
         key = str(obj.get("Key", ""))
-        if not key or key in GENERATED_SITE_KEYS or key.endswith("/"):
+        if not key or is_generated_site_key(key) or key.endswith("/"):
             continue
 
         parts = [part for part in key.split("/") if part]
@@ -107,7 +112,7 @@ def _render_directory(node: DirectoryNode, cloudfront_domain: str | None) -> str
         chunks.append(
             "<li class=\"folder-item\" data-name=\""
             + data_name
-            + "\"><details open><summary><span class=\"folder-icon\" aria-hidden=\"true\">&#128193;</span>"
+            + "\"><details><summary><span class=\"folder-icon\" aria-hidden=\"true\">&#128193;</span>"
             + "<span class=\"entry-name\">"
             + display_name
             + "</span></summary><ul class=\"tree-list\">"

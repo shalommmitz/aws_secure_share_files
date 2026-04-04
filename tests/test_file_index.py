@@ -9,6 +9,11 @@ class FileIndexTests(unittest.TestCase):
         root, file_count = build_tree(
             [
                 {
+                    "Key": "root-file.txt",
+                    "Size": 99,
+                    "LastModified": datetime(2024, 1, 2, 3, 4, 4, tzinfo=timezone.utc),
+                },
+                {
                     "Key": "docs/Zebra.txt",
                     "Size": 10,
                     "LastModified": datetime(2024, 1, 2, 3, 4, 5, tzinfo=timezone.utc),
@@ -19,12 +24,18 @@ class FileIndexTests(unittest.TestCase):
                     "LastModified": datetime(2024, 1, 2, 3, 4, 6, tzinfo=timezone.utc),
                 },
                 {"Key": "index.html", "Size": 999, "LastModified": datetime.now(timezone.utc)},
+                {
+                    "Key": ".generated-folder-downloads/docs.zip",
+                    "Size": 111,
+                    "LastModified": datetime.now(timezone.utc),
+                },
                 {"Key": "docs/", "Size": 0, "LastModified": datetime.now(timezone.utc)},
             ]
         )
 
-        self.assertEqual(file_count, 2)
+        self.assertEqual(file_count, 3)
         self.assertEqual(list(root.directories), ["docs"])
+        self.assertEqual([file_node.name for file_node in root.files], ["root-file.txt"])
         self.assertEqual(
             [file_node.name for file_node in root.directories["docs"].files],
             ["apple.txt", "Zebra.txt"],
@@ -50,6 +61,8 @@ class FileIndexTests(unittest.TestCase):
 
         self.assertIn("über &lt;final&gt;.pdf", html_body)
         self.assertIn("/docs/report%20%26%20notes/%C3%BCber%20%3Cfinal%3E.pdf", html_body)
+        self.assertIn("<details><summary>", html_body)
+        self.assertNotIn("<details open>", html_body)
         self.assertIn("No files available.", html_body)
 
 

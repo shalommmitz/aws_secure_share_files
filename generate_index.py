@@ -7,7 +7,6 @@ from datetime import datetime, timezone
 from typing import Any, Iterable
 
 from file_index import build_tree, render_index_html, summarize_tree
-from portal_config import ConfigError, load_portal_config
 
 
 def parse_args() -> argparse.Namespace:
@@ -62,6 +61,8 @@ def create_invalidation(cloudfront_client: Any, distribution_id: str) -> str:
 
 
 def main() -> None:
+    from portal_config import ConfigError, load_portal_config
+
     args = parse_args()
 
     if args.invalidate and not args.distribution_id:
